@@ -3,444 +3,513 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alan & Mihreban — Wedding Invitation</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <!-- فۆنتی ئینگلیزیی جوان + فۆنتی کوردی -->
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Noto+Naskh+Arabic:wght@400;600;700&family=Vazirmatn:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <title>ئالان و میهرەبان — بانگێشتنامەی هاوسەرگیری</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
   <style>
     :root {
-      --bg: #f6efe9;
-      --paper: #fffaf5;
-      --env-body: #efe3d8;
-      --env-flap: #e6d6c7;
-      --gold: #b8925a;
-      --gold-dark: #8c6b3b;
-      --text: #4a3b32;
-      --muted: #7d6b5f;
+      --cream: #fbf7f3;
+      --blush: #f3e4de;
+      --rose-gold: #b88b76;
+      --gold: #c69c53;
+      --ink: #4a3a35;
+      --muted: #826d65;
+      --card: rgba(255, 252, 249, 0.9);
+      --border: rgba(198, 156, 83, 0.28);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+
     body {
-      font-family: 'Vazirmatn', sans-serif;
-      background: linear-gradient(180deg, #f9f3ee 0%, #efe2d7 100%);
-      color: var(--text);
+      font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+      background: radial-gradient(circle at top, #fff9f5 0%, #f5e8e2 55%, #ead8d0 100%);
+      color: var(--ink);
       min-height: 100vh;
       overflow-x: hidden;
     }
 
-    /* --- شاشەی سەرەتا (زەرفەکە) --- */
-    #cover {
+    /* زەرفی سەرەتا */
+    #envelope-screen {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at center, #fbf6f1 0%, #e9dacb 100%);
+      z-index: 50;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      z-index: 1000;
-      transition: opacity 0.9s ease, visibility 0.9s ease;
       padding: 20px;
-    }
-    #cover.opened {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.9), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(235,205,193,0.7), transparent 50%),
+        #f7efe9;
+      transition: opacity 0.8s ease, transform 0.8s ease;
     }
 
-    .envelope-wrap {
-      position: relative;
-      width: 320px;
-      height: 225px;
-      perspective: 1000px;
-      cursor: pointer;
+    #envelope-screen.opened {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
     }
 
     .envelope {
       position: relative;
-      width: 100%;
-      height: 100%;
-      background: var(--env-body);
-      border-radius: 12px;
-      box-shadow: 0 22px 45px rgba(74, 59, 50, 0.22);
+      width: min(370px, 92vw);
+      height: min(520px, 76vh);
+      border-radius: 26px;
+      background:
+        linear-gradient(145deg, #ffffff 0%, #f7f1ec 55%, #ede2d9 100%);
+      box-shadow:
+        0 28px 65px rgba(74, 58, 53, 0.18),
+        inset 0 0 0 1px rgba(255,255,255,0.9);
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
 
-    .flap {
+    /* نەخشی گوڵی ڕێک و نەرم لەسەر زەرف */
+    .emboss-top, .emboss-bottom {
       position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 55%;
-      background: var(--env-flap);
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
-      transform-origin: top center;
-      transition: transform 0.9s cubic-bezier(.4, 0, .2, 1);
+      left: 0; right: 0;
+      height: 36%;
+      pointer-events: none;
+      opacity: 0.45;
+      background-image: radial-gradient(circle at 50% 20%, rgba(184,139,118,0.22), transparent 65%);
+    }
+    .emboss-top { top: 0; clip-path: polygon(0 0, 100% 0, 50% 78%); background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(226,207,197,0.45)); }
+    .emboss-bottom { bottom: 0; clip-path: polygon(0 100%, 50% 22%, 100% 100%); background: linear-gradient(0deg, rgba(235,219,210,0.65), rgba(255,255,255,0.5)); }
+
+    .wax-seal {
+      position: relative;
       z-index: 3;
-    }
-    #cover.opening .flap { transform: rotateX(180deg); }
-
-    .pocket-left {
-      position: absolute; inset: 0;
-      background: #ecddd0;
-      clip-path: polygon(0 0, 52% 52%, 0 100%);
-      z-index: 2;
-    }
-    .pocket-right {
-      position: absolute; inset: 0;
-      background: #e7d6c6;
-      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
-      z-index: 2;
-    }
-    .pocket-bottom {
-      position: absolute; inset: 0;
-      background: #f2e7dc;
-      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
-      z-index: 2;
-      box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
-    }
-
-    .seal {
-      position: absolute;
-      top: 52%; left: 50%;
-      transform: translate(-50%, -50%);
-      width: 78px; height: 78px;
+      width: 112px;
+      height: 112px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fffdf9, #e5d2bc);
-      border: 2px solid var(--gold);
-      box-shadow: 0 6px 18px rgba(74, 59, 50, 0.25), inset 0 0 8px rgba(184,146,90,0.3);
+      background: radial-gradient(circle at 32% 28%, #fffaf6 0%, #efe3d9 58%, #d8c3b5 100%);
+      box-shadow:
+        0 12px 26px rgba(74, 58, 53, 0.2),
+        inset 0 2px 6px rgba(255,255,255,0.95),
+        inset 0 -4px 10px rgba(120, 90, 76, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 24px;
-      font-weight: 700;
-      font-style: italic;
-      color: var(--gold-dark);
-      z-index: 4;
-      direction: ltr;
-      transition: transform 0.5s ease, opacity 0.5s ease;
+      border: 2px solid rgba(255,255,255,0.8);
+      margin-bottom: 26px;
     }
-    #cover.opening .seal { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+
+    .wax-seal span {
+      font-family: 'Great Vibes', 'Cormorant Garamond', serif;
+      font-size: 38px;
+      color: var(--rose-gold);
+      letter-spacing: 1px;
+    }
 
     .open-btn {
-      margin-top: 30px;
-      background: #fffaf5;
-      color: var(--text);
-      border: 1.5px solid var(--gold);
-      padding: 11px 44px;
+      position: relative;
+      z-index: 3;
+      padding: 13px 34px;
       border-radius: 999px;
-      font-family: 'Vazirmatn', sans-serif;
+      border: 1px solid rgba(184, 139, 118, 0.45);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      font-family: 'Noto Naskh Arabic', serif;
       font-size: 16px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(184,146,90,0.18);
-      transition: 0.3s;
+      box-shadow: 0 10px 24px rgba(74, 58, 53, 0.12);
+      transition: transform 0.25s ease, background 0.25s ease;
     }
-    .open-btn:hover { background: var(--gold); color: #fff; }
+    .open-btn:hover { transform: translateY(-2px); background: #fff; }
 
-    /* --- دوگمەی مۆسیقا --- */
-    .music-btn {
-      position: fixed;
-      bottom: 20px;
-      left: 20px;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: #fffaf5;
-      border: 1.5px solid var(--gold);
-      color: var(--gold-dark);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(74, 59, 50, 0.2);
-      z-index: 500;
-      transition: transform 0.3s ease;
-    }
-    .music-btn.playing {
-      animation: spin 5s linear infinite;
-      background: var(--gold);
-      color: #fff;
-    }
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    /* --- ناوەوەی کارتەکە --- */
-    main {
-      max-width: 450px;
+    /* ناوەوەی کارت */
+    .page {
+      max-width: 520px;
       margin: 0 auto;
-      padding: 28px 18px 80px;
-      text-align: center;
+      padding: 20px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
     .card {
-      background: var(--paper);
-      border: 1px solid rgba(184,146,90,0.35);
-      border-radius: 22px;
-      padding: 36px 22px;
-      margin-bottom: 20px;
-      box-shadow: 0 12px 30px rgba(74, 59, 50, 0.08);
+      position: relative;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 28px 22px;
+      box-shadow: 0 18px 45px rgba(92, 66, 56, 0.09);
+      text-align: center;
+      overflow: hidden;
     }
 
-    .reveal {
-      opacity: 0;
-      transform: translateY(40px) scale(0.97);
-      transition: opacity 0.85s ease-out, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    .hero-anim {
-      animation: floatSoft 4s ease-in-out infinite;
-    }
-    @keyframes floatSoft {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
+    .hero-bg {
+      background:
+        linear-gradient(180deg, rgba(255, 248, 244, 0.86) 0%, rgba(246, 229, 223, 0.94) 100%),
+        radial-gradient(circle at top, rgba(214, 168, 148, 0.28), transparent 65%);
+      padding-top: 38px;
+      padding-bottom: 34px;
     }
 
     .monogram {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 36px;
-      font-style: italic;
-      color: var(--gold);
-      margin-bottom: 10px;
-      letter-spacing: 3px;
-      direction: ltr;
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(198, 156, 83, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Great Vibes', serif;
+      font-size: 34px;
+      color: var(--rose-gold);
+      background: rgba(255,255,255,0.75);
     }
-    /* ناوی ئینگلیزی بە فۆنتی خەتی */
-    h1.couple-names {
-      font-family: 'Great Vibes', cursive;
-      font-size: 48px;
-      font-weight: 400;
-      line-height: 1.3;
-      color: var(--text);
-      direction: ltr;
-      margin: 6px 0;
-    }
-    .date-badge {
-      display: inline-block;
-      margin: 12px 0 16px;
-      padding: 6px 22px;
-      border-top: 1px solid var(--gold);
-      border-bottom: 1px solid var(--gold);
-      letter-spacing: 2px;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--gold-dark);
-      direction: ltr;
-    }
-    .ayah {
-      font-family: 'Noto Naskh Arabic', serif;
-      font-size: 19px;
-      line-height: 2.1;
-      color: var(--text);
-      margin-bottom: 16px;
-    }
-    p { font-size: 14.5px; line-height: 1.9; color: var(--muted); }
 
-    .cal-title {
-      font-family: 'Noto Naskh Arabic', serif;
-      font-size: 22px;
+    .couple-names {
+      font-family: 'Amiri', serif;
+      font-size: 34px;
       font-weight: 700;
-      color: var(--gold-dark);
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .couple-names span {
+      color: var(--gold);
+      margin: 0 8px;
+    }
+
+    .date-pill {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(198, 156, 83, 0.14);
+      color: var(--rose-gold);
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+    }
+
+    .verse {
+      font-family: 'Amiri', serif;
+      font-size: 20px;
+      line-height: 1.9;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .invite-text {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.95;
+    }
+
+    .badge-title {
+      display: inline-block;
+      padding: 7px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--rose-gold);
+      font-size: 14px;
+      font-weight: 600;
       margin-bottom: 16px;
     }
-    .calendar {
+
+    /* هێمای بووک و زاوا */
+    .couple-svg {
+      width: 140px;
+      height: 120px;
+      margin: 4px auto 14px;
+    }
+
+    /* ڕۆژژمێری مانگی ١٢ی ٢٠٢٦ */
+    .cal-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 6px;
-      font-size: 13.5px;
-      align-items: center;
-    }
-    .cal-head { font-weight: 700; color: var(--gold-dark); padding-bottom: 8px; }
-    .cal-day { padding: 8px 0; border-radius: 50%; color: var(--text); }
-    .cal-day.active {
-      background: var(--gold);
-      color: #fff;
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(184,146,90,0.45);
+      font-size: 13px;
     }
 
-    .countdown {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 14px;
-      direction: ltr;
-    }
-    .time-box {
-      background: var(--bg);
-      border: 1px solid rgba(184,146,90,0.35);
-      border-radius: 14px;
-      padding: 10px 14px;
-      min-width: 68px;
-    }
-    .time-box span {
-      display: block;
-      font-size: 20px;
+    .cal-head {
+      color: var(--rose-gold);
       font-weight: 700;
-      color: var(--gold-dark);
+      padding-bottom: 6px;
     }
-    .time-box small {
-      font-size: 11px;
+
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
       color: var(--muted);
     }
 
+    .cal-day.wedding-day {
+      background: linear-gradient(135deg, #d8b26e, #b88b76);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(184, 139, 118, 0.45);
+      transform: scale(1.08);
+    }
+
+    /* تایمەری پێچەوانە */
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .time-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 6px;
+    }
+    .time-num { font-size: 22px; font-weight: 700; color: var(--rose-gold); }
+    .time-lbl { font-size: 12px; color: var(--muted); }
+
+    /* نەخشە */
+    #map {
+      width: 100%;
+      height: 250px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      margin-top: 12px;
+      z-index: 1;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
     .btn {
-      display: inline-block;
-      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #c69c53, #b88b76);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(184, 139, 118, 0.35);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    /* مۆسیقا */
+    .music-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(74, 58, 53, 0.92);
+      color: #fff;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.22);
+      font-size: 13px;
+    }
+    .music-bar button {
       background: var(--gold);
       color: #fff;
-      text-decoration: none;
-      padding: 11px 28px;
+      border: none;
       border-radius: 999px;
-      font-size: 14.5px;
-      font-weight: 600;
-      box-shadow: 0 6px 16px rgba(184,146,90,0.3);
-      transition: 0.3s;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .btn:hover { background: var(--gold-dark); }
-    .btn-outline {
-      background: transparent;
-      color: var(--gold-dark);
-      border: 1.5px solid var(--gold);
-      box-shadow: none;
-    }
-    .btn-outline:hover { background: var(--gold); color: #fff; }
   </style>
 </head>
 <body>
 
-  <audio id="bgMusic" loop>
-    <source src="music.mp3" type="audio/mpeg">
-  </audio>
-
-  <button id="musicBtn" class="music-btn" onclick="toggleMusic()" title="مۆسیقا">♫</button>
-
-  <!-- شاشەی زەرف -->
-  <div id="cover">
-    <div class="envelope-wrap" onclick="openCard()">
-      <div class="envelope">
-        <div class="flap"></div>
-        <div class="pocket-left"></div>
-        <div class="pocket-right"></div>
-        <div class="pocket-bottom"></div>
-        <div class="seal">A &amp; M</div>
-      </div>
+  <!-- ڕووکاری زەرفی سەرەتا -->
+  <div id="envelope-screen">
+    <div class="envelope">
+      <div class="emboss-top"></div>
+      <div class="emboss-bottom"></div>
+      <div class="wax-seal"><span>A &amp; M</span></div>
     </div>
   </div>
 
-  <!-- ناوەوەی کارتەکە -->
-  <main>
-    <section class="card reveal">
-      <div class="monogram hero-anim">A &amp; M</div>
-      <h1 class="couple-names">Alan &amp; Mihreban</h1>
-      <div class="date-badge">24 . 12 . 2026</div>
-      <p>بەخێرهاتنتان دەکەین — بەختەوەری بۆ ئێمە لەم ژیانە نوێیەدا</p>
+  <!-- ناوەوەی کارت -->
+  <main class="page">
+    <section class="card hero-bg">
+      <div class="monogram">A &amp; M</div>
+      <h1 class="couple-names">ئالان <span>|</span> میهرەبان</h1>
+      <div class="date-pill">٢٤ . ١٢ . ٢٠٢٦</div>
+      <p class="invite-text" style="margin-top:12px;">بەختەوەری بۆ ئێمە لەم ژیانە نوێیەدا</p>
     </section>
 
-    <section class="card reveal">
-      <div class="ayah">
-        بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>
+    <section class="card">
+      <p class="verse">
+        بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br />
         وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً
-      </div>
-      <p>ئامادەبوونتان ئاهەنگەکەمان جوانتر دەکات.<br>زۆر دڵخۆش دەبین بە هاتنتان بۆ ئاهەنگی گواستنەوەکەمان.</p>
+      </p>
+      <p class="invite-text">
+        ئامادەبوونتان ئاهەنگەکەمان جوانتر دەکات.<br />
+        ژیان بە وەستانەوە جوانە کە لەگەڵ ئازیزانماندا بەشی دەکەین؛ زۆر دڵخۆش دەبین بە هاتنتان بۆ ئاهەنگی هاوسەرگیریمان.
+      </p>
+      <div class="badge-title" style="margin-top:16px;">✦ گواستنەوە و پاشەڵانە ✦</div>
+
+      <svg class="couple-svg" viewBox="0 0 140 120" fill="none">
+        <circle cx="70" cy="60" r="52" stroke="#c69c53" stroke-opacity="0.35" stroke-dasharray="4 5" />
+        <path d="M54 96 C54 74, 62 66, 62 56 C62 49, 57 45, 57 39 C57 34, 62 31, 66 35" stroke="#b88b76" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M86 96 C86 73, 78 65, 78 55 C78 48, 83 44, 83 38 C83 33, 78 30, 74 34" stroke="#b88b76" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M54 96 L86 96" stroke="#c69c53" stroke-width="2" stroke-linecap="round"/>
+      </svg>
     </section>
 
-    <section class="card reveal">
+    <section class="card">
       <div class="cal-title">مانگی ١٢ ی ٢٠٢٦</div>
-      <div class="calendar">
-        <div class="cal-head">ش</div><div class="cal-head">ی</div><div class="cal-head">د</div>
-        <div class="cal-head">س</div><div class="cal-head">چ</div><div class="cal-head">پ</div>
-        <div class="cal-head">هـ</div>
-        <div></div><div></div><div></div><div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day">4</div>
-        <div class="cal-day">5</div><div class="cal-day">6</div><div class="cal-day">7</div><div class="cal-day">8</div><div class="cal-day">9</div><div class="cal-day">10</div><div class="cal-day">11</div>
-        <div class="cal-day">12</div><div class="cal-day">13</div><div class="cal-day">14</div><div class="cal-day">15</div><div class="cal-day">16</div><div class="cal-day">17</div><div class="cal-day">18</div>
-        <div class="cal-day">19</div><div class="cal-day">20</div><div class="cal-day">21</div><div class="cal-day">22</div><div class="cal-day">23</div><div class="cal-day active">24</div><div class="cal-day">25</div>
-        <div class="cal-day">26</div><div class="cal-day">27</div><div class="cal-day">28</div><div class="cal-day">29</div><div class="cal-day">30</div><div class="cal-day">31</div><div></div>
-      </div>
-      <p style="margin-top: 14px; font-weight: 600; color: var(--gold-dark);">ڕۆژی پێنجشەممە — ٢٤ / ١٢ / ٢٠٢٦</p>
-      <a class="btn btn-outline" target="_blank"
-         href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=ئاهەنگی+گواستنەوەی+ئالان+و+میهرەبان&dates=20261224T160000Z/20261224T200000Z&location=هۆڵی+ڤیلان،+گەڕەکی+شەوگێڕاوە،+کۆیە">
-        هەڵگرتنی ڕۆژەکە
-      </a>
-    </section>
+      <div class="cal-grid" id="calendar"></div>
+      
 
-    <section class="card reveal">
-      <div class="cal-title">ژماردنی ڕۆژەکان</div>
       <div class="countdown">
-        <div class="time-box"><span id="days">0</span><small>ڕۆژ</small></div>
-        <div class="time-box"><span id="hours">0</span><small>کاتژمێر</small></div>
-        <div class="time-box"><span id="minutes">0</span><small>خولەک</small></div>
+        <div class="time-box"><div class="time-num" id="days">0</div><div class="time-lbl">ڕۆژ</div></div>
+        <div class="time-box"><div class="time-num" id="hours">0</div><div class="time-lbl">کاتژمێر</div></div>
+        <div class="time-box"><div class="time-num" id="mins">0</div><div class="time-lbl">خولەک</div></div>
+        <div class="time-box"><div class="time-num" id="secs">0</div><div class="time-lbl">چرکە</div></div>
       </div>
     </section>
 
-    <section class="card reveal">
-      <div class="cal-title">کات و ناونیشانی ئاهەنگ</div>
-      <p><strong>کاتژمێر:</strong> ٧:٠٠ ی ئێوارە</p>
-      <p><strong>شوێن:</strong> کۆیێ، هۆڵی ڤیلان</p>
-      <p>گەڕەکی شەوگێڕاوە</p>
-      <a class="btn" target="_blank"
-         href="https://www.google.com/maps/search/?api=1&query=هۆڵی+ڤیلان+کۆیە">
-        کردنەوە لە نەخشە
-      </a>
+    <section class="card">
+      <div class="badge-title">شوێنی ئاهەنگ</div>
+      <h2 style="font-size:21px; margin-bottom:6px;">هۆڵی ڤیلان — کۆیە</h2>
+      <p class="invite-text">کاتی دەستپێکردن: ئێوارە کاتژمێر ٤:٠٠</p>
+
+      <div id="map"></div>
+
+      <div class="btn-row">
+        <a class="btn btn-primary" target="_blank" rel="noopener"
+           href="https://www.google.com/maps/search/?api=1&query=36.0829,44.6287">
+          کردنەوە لە Google Maps
+        </a>
+        <a class="btn btn-outline" target="_blank" rel="noopener"
+           href="https://wa.me/?text=%D8%A8%DB%95%DA%B5%DB%92%D8%8C%20%D8%A6%D8%A7%D9%85%D8%A7%D8%AF%DB%95%20%D8%AF%DB%95%D8%A8%DB%8C%D9%86%20%D8%A8%DB%86%20%D8%A6%D8%A7%D9%87%DB%95%D9%86%DA%AF%DB%8C%20%D8%A6%D8%A7%D9%84%D8%A7%D9%86%20%D9%88%20%D9%85%DB%8C%D9%87%D8%B1%DB%95%D8%A8%D8%A7%D9%86">
+          پشتڕاستکردنەوەی هاتن (WhatsApp)
+        </a>
+      </div>
     </section>
   </main>
 
-  <script>
-    const music = document.getElementById('bgMusic');
-    const musicBtn = document.getElementById('musicBtn');
+  <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
 
-    function openCard() {
-      const cover = document.getElementById('cover');
-      cover.classList.add('opening');
-      music.play().then(() => {
-        musicBtn.classList.add('playing');
-      }).catch(() => {});
-      setTimeout(() => {
-        cover.classList.add('opened');
-        revealOnScroll();
-      }, 850);
-    }
+  <div class="music-bar">
+    <span id="musicStatus">مۆسیقای ئاهەنگ</span>
+    <button id="musicBtn" type="button">لێدان</button>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const audio = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    const musicStatus = document.getElementById('musicStatus');
+    const envelopeScreen = document.getElementById('envelope-screen');
 
     function toggleMusic() {
-      if (music.paused) {
-        music.play();
-        musicBtn.classList.add('playing');
+      if (audio.paused) {
+        audio.play().then(() => {
+          musicBtn.textContent = 'ڕاگرتن';
+          musicStatus.textContent = 'لێدەدرێت...';
+        }).catch(() => {
+          musicStatus.textContent = 'دەست بکە بە لێدان';
+        });
       } else {
-        music.pause();
-        musicBtn.classList.remove('playing');
+        audio.pause();
+        musicBtn.textContent = 'لێدان';
+        musicStatus.textContent = 'ڕاگیرا';
       }
     }
 
-    function revealOnScroll() {
-      const items = document.querySelectorAll('.reveal');
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      }, { threshold: 0.15 });
-      items.forEach(item => observer.observe(item));
+    musicBtn.addEventListener('click', toggleMusic);
+
+    document.getElementById('openBtn').addEventListener('click', () => {
+      envelopeScreen.classList.add('opened');
+      audio.play().then(() => {
+        musicBtn.textContent = 'ڕاگرتن';
+        musicStatus.textContent = 'لێدەدرێت...';
+      }).catch(() => {});
+    });
+
+    // ڕۆژژمێری دیسەمبەری ٢٠٢٦ (١ی دیسەمبەر سێشەممەیە)
+    const calEl = document.getElementById('calendar');
+    const daysName = ['ی', 'د', 'س', 'چ', 'پ', 'هـ', 'ش'];
+    daysName.forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'cal-head';
+      el.textContent = d;
+      calEl.appendChild(el);
+    });
+    for (let i = 0; i < 2; i++) {
+      calEl.appendChild(document.createElement('div'));
+    }
+    for (let day = 1; day <= 31; day++) {
+      const el = document.createElement('div');
+      el.className = 'cal-day' + (day === 24 ? ' wedding-day' : '');
+      el.textContent = day.toLocaleString('ckb');
+      calEl.appendChild(el);
     }
 
-    const targetDate = new Date("2026-12-24T19:00:00+03:00").getTime();
-    function updateCountdown() {
-      const now = new Date().getTime();
-      const diff = targetDate - now;
-      if (diff <= 0) return;
-      document.getElementById('days').textContent = Math.floor(diff / (1000 * 60 * 60 * 24));
-      document.getElementById('hours').textContent = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      document.getElementById('minutes').textContent = Math.floor((diff / (1000 * 60)) % 60);
+    // تایمەری پێچەوانە
+    const target = new Date('2026-12-24T16:00:00+03:00').getTime();
+    function updateTimer() {
+      const now = Date.now();
+      const diff = Math.max(0, target - now);
+      document.getElementById('days').textContent = Math.floor(diff / 86400000).toLocaleString('ckb');
+      document.getElementById('hours').textContent = Math.floor((diff % 86400000) / 3600000).toLocaleString('ckb');
+      document.getElementById('mins').textContent = Math.floor((diff % 3600000) / 60000).toLocaleString('ckb');
+      document.getElementById('secs').textContent = Math.floor((diff % 60000) / 1000).toLocaleString('ckb');
     }
-    updateCountdown();
-    setInterval(updateCountdown, 60000);
+    updateTimer();
+    setInterval(updateTimer, 1000);
+
+    // نەخشەی کارلێکەر بۆ کۆیە
+    const map = L.map('map').setView([36.0829, 44.6287], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+    L.marker([36.0829, 44.6287])
+      .addTo(map)
+      .bindPopup('<b>هۆڵی ڤیلان — کۆیە</b><br>٢٤ی ١٢ی ٢٠٢٦')
+      .openPopup();
   </script>
-
 </body>
 </html>
